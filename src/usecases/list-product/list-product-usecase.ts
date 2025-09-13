@@ -1,0 +1,45 @@
+import { Usecase } from '../usecase';
+import { Product } from '../../domain/product/entity/products';
+import { ProductGateway } from '../../domain/product/gateway/product.gateway';
+
+export type ListProductnputDto = void;
+
+export type ListProductOutputDto = {
+  products: {
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+  }[];
+};
+
+export class ListProductUseCase
+  implements Usecase<ListProductnputDto, ListProductOutputDto>
+{
+  private constructor(private readonly productGateway: ProductGateway) {}
+
+  public static create(productGateway: ProductGateway) {
+    return new ListProductUseCase(productGateway);
+  }
+
+  public async execute(): Promise<ListProductOutputDto> {
+    const aProducts = await this.productGateway.list();
+
+    const output = this.presentOutput(aProducts);
+
+    return output;
+  }
+
+  private presentOutput(products: Product[]): ListProductOutputDto {
+    const output: ListProductOutputDto = {
+      products: products.map(product => ({
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: product.quantity,
+      })),
+    };
+
+    return output;
+  }
+}
