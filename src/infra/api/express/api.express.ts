@@ -33,15 +33,21 @@ export class ApiExpress implements Api {
   }
 
   private listRoutes(): void {
-    const routes = this.app._router.stack
-      .filter((route: any) => route.route)
-      .map((route: any) => {
+    const router = (this.app as any)._router;
+    if (!router || !router.stack) {
+      console.log('Nenhuma rota registrada ainda');
+      return;
+    }
+
+    const routes = router.stack
+      .filter((layer: any) => layer.route)
+      .map((layer: any) => {
         return {
-          path: route.route?.path,
-          method: route.route?.stack[0]?.method,
+          path: layer.route?.path,
+          method: layer.route?.stack[0]?.method?.toUpperCase(),
         };
       });
 
-    console.log(routes);
+    console.log('Rotas registradas:', routes);
   }
 }
